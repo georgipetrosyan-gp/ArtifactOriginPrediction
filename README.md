@@ -5,7 +5,7 @@ Predicting the country of origin of museum artifacts from their date, size, mate
 
 An end-to-end machine learning project that predicts the country of origin of museum artifacts from their creation date, dimensions, material and period.
 
-! THIS IS AN EDUCATIONAL PROJECT!
+# ! THIS IS AN EDUCATIONAL PROJECT SUPERVISED BY PROF. AVETISYAN !
 
 Deployes link: https://artifactoriginprediction-xxl7c39htvktr2knxu9pan.streamlit.app/ 
 ## Contents
