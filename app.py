@@ -131,7 +131,6 @@ def img_to_b64(rel_path):
         if im.mode in ("RGBA", "LA") or ("transparency" in im.info):
             rgba = im.convert("RGBA")
             alpha = rgba.getchannel("A")
-            # Ignore faint stray pixels so bounding box matches visible artifact
             mask = alpha.point(lambda p: 255 if p > 10 else 0)
             bbox = mask.getbbox()
             if bbox:
@@ -171,6 +170,7 @@ html, body, .stApp, [data-testid="stAppViewContainer"] {
     background-color: var(--paper) !important;
     color: var(--ink) !important;
     font-family: 'Inter', sans-serif !important;
+    overflow-x: hidden !important;
 }
 [data-testid="stAppViewContainer"] {
     background-image:
@@ -178,8 +178,9 @@ html, body, .stApp, [data-testid="stAppViewContainer"] {
         linear-gradient(to bottom, rgba(52, 54, 48, 0.055) 1px, transparent 1px) !important;
     background-size: 205px 205px !important;
 }
-#MainMenu, footer, header, [data-testid="stToolbar"], [data-testid="stDecoration"] {
+#MainMenu, footer, header, [data-testid="stToolbar"], [data-testid="stDecoration"], [data-testid="stHeaderActionElements"] {
     visibility: hidden !important;
+    display: none !important;
     height: 0 !important;
 }
 .block-container {
@@ -188,7 +189,10 @@ html, body, .stApp, [data-testid="stAppViewContainer"] {
     position: relative;
     z-index: 2;
 }
-/* DECORATIVE ARTIFACTS (sized by vh after transparent borders are trimmed) */
+[data-testid="stMarkdownContainer"] {
+    width: 100% !important;
+}
+/* DECORATIVE ARTIFACTS */
 .artifact-layer {
     position: fixed;
     inset: 0;
@@ -204,7 +208,6 @@ html, body, .stApp, [data-testid="stAppViewContainer"] {
     object-fit: contain;
     filter: drop-shadow(0 22px 28px rgba(30, 24, 16, 0.18));
 }
-/* Landing page */
 .p1-amphora {
     height: clamp(300px, 48vh, 520px);
     top: 14vh;
@@ -223,7 +226,6 @@ html, body, .stApp, [data-testid="stAppViewContainer"] {
     left: 14vw;
     transform: rotate(-5deg);
 }
-/* Prediction page */
 .p2-amphora {
     height: clamp(270px, 44vh, 470px);
     top: 21vh;
@@ -291,53 +293,133 @@ html, body, .stApp, [data-testid="stAppViewContainer"] {
     background: var(--wine);
     opacity: 0.42;
 }
+/* Keep hero eyebrow text dead-center while the line extends right */
+.eyebrow-hero {
+    position: relative;
+    display: inline-block;
+    color: var(--wine);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    margin: 0 auto 1.25rem !important;
+    line-height: 1 !important;
+}
+.eyebrow-hero::after {
+    content: "";
+    position: absolute;
+    left: calc(100% + 14px);
+    top: 50%;
+    transform: translateY(-50%);
+    width: 48px;
+    height: 1px;
+    background: var(--wine);
+    opacity: 0.4;
+}
 /* LANDING PAGE */
 .hero-wrap {
-    max-width: 850px;
-    margin: clamp(4.5rem, 12vh, 7.5rem) auto 2.2rem;
-    padding: 0 1.5rem;
-    text-align: center;
+    width: 100% !important;
+    max-width: 860px !important;
+    margin: clamp(4.2rem, 11vh, 7.2rem) auto 1.4rem !important;
+    padding: 0 1.5rem !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    text-align: center !important;
+    box-sizing: border-box !important;
 }
-.hero-title {
-    color: var(--ink);
-    font-size: clamp(3.4rem, 5.6vw, 5.25rem);
-    font-weight: 800;
-    line-height: 1.02;
-    letter-spacing: -0.055em;
-    margin: 0 0 1.55rem;
-    text-align: center;
+[data-testid="stMarkdownContainer"] .hero-wrap h1.hero-title {
+    color: var(--ink) !important;
+    font-family: 'Inter', sans-serif !important;
+    font-size: clamp(3.3rem, 5.5vw, 5.2rem) !important;
+    font-weight: 800 !important;
+    line-height: 1.03 !important;
+    letter-spacing: -0.05em !important;
+    margin: 0 auto 1.4rem !important;
+    padding: 0 !important;
+    text-align: center !important;
+    width: 100% !important;
 }
-.hero-sub {
-    max-width: 600px;
-    margin: 0 auto;
-    color: var(--muted);
-    font-size: 1.12rem;
-    font-weight: 400;
-    line-height: 1.65;
-    text-align: center;
+[data-testid="stMarkdownContainer"] .hero-wrap p.hero-sub {
+    max-width: 560px !important;
+    margin: 0 auto !important;
+    padding: 0 !important;
+    color: var(--muted) !important;
+    font-family: 'Inter', sans-serif !important;
+    font-size: 1.1rem !important;
+    font-weight: 400 !important;
+    line-height: 1.62 !important;
+    text-align: center !important;
+    text-wrap: balance;
 }
 /* BUTTONS */
 div.stButton > button {
-    min-height: 53px;
+    min-height: 52px;
     background: var(--wine) !important;
     color: #FBFAF6 !important;
     border: 1px solid var(--wine) !important;
     border-radius: 6px !important;
-    padding: 0.85rem 1.7rem !important;
+    padding: 0.85rem 2.1rem !important;
     font-family: 'Inter', sans-serif !important;
-    font-size: 0.84rem !important;
+    font-size: 0.82rem !important;
     font-weight: 700 !important;
-    letter-spacing: 0.07em !important;
+    letter-spacing: 0.08em !important;
     text-transform: uppercase !important;
     box-shadow: none !important;
     transition: background 140ms ease;
-    width: 100%;
+}
+div.stButton > button p,
+div[data-testid="stFormSubmitButton"] > button p {
+    margin: 0 !important;
+    line-height: 1 !important;
+    font-family: 'Inter', sans-serif !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.08em !important;
+    font-size: inherit !important;
 }
 div.stButton > button:hover,
 div[data-testid="stFormSubmitButton"] > button:hover {
     background: var(--wine-hover) !important;
     border-color: var(--wine-hover) !important;
     color: #FFFFFF !important;
+}
+/* Landing page START PREDICTION button — dead center */
+.st-key-start_btn {
+    display: flex !important;
+    justify-content: center !important;
+    width: 100% !important;
+    margin: 0.25rem auto 0.2rem !important;
+}
+.st-key-start_btn div.stButton {
+    display: flex !important;
+    justify-content: center !important;
+    width: auto !important;
+}
+.st-key-start_btn div.stButton > button {
+    width: auto !important;
+    min-width: 248px !important;
+    margin: 0 auto !important;
+    white-space: nowrap !important;
+}
+/* Page 2 Back button — left aligned */
+.st-key-back_btn {
+    margin-top: 1.25rem !important;
+}
+.st-key-back_btn div.stButton > button {
+    min-height: 36px !important;
+    background: rgba(251, 250, 246, 0.78) !important;
+    color: #4F514C !important;
+    border: 1px solid rgba(39, 41, 36, 0.19) !important;
+    border-radius: 3px !important;
+    padding: 0.4rem 0.95rem !important;
+    font-size: 0.72rem !important;
+    letter-spacing: 0.05em !important;
+    width: auto !important;
+}
+.st-key-back_btn div.stButton > button:hover {
+    background: #FFFFFF !important;
+    color: var(--ink) !important;
+    border-color: rgba(39, 41, 36, 0.35) !important;
 }
 /* PREDICTION CARD */
 [data-testid="stVerticalBlockBorderWrapper"] {
@@ -352,20 +434,22 @@ div[data-testid="stFormSubmitButton"] > button:hover {
 [data-testid="stVerticalBlockBorderWrapper"] > div {
     padding: 2.4rem 2.6rem 2.1rem !important;
 }
-.form-title {
-    color: var(--ink);
-    font-size: clamp(2.4rem, 3.2vw, 3rem);
-    font-weight: 800;
-    line-height: 1.04;
-    letter-spacing: -0.05em;
-    margin: 0 0 0.95rem;
+[data-testid="stMarkdownContainer"] h2.form-title {
+    color: var(--ink) !important;
+    font-family: 'Inter', sans-serif !important;
+    font-size: clamp(2.4rem, 3.2vw, 3rem) !important;
+    font-weight: 800 !important;
+    line-height: 1.04 !important;
+    letter-spacing: -0.05em !important;
+    margin: 0 0 0.95rem !important;
+    padding: 0 !important;
 }
-.form-sub {
-    max-width: 540px;
-    color: var(--muted);
-    font-size: 0.98rem;
-    line-height: 1.65;
-    margin: 0 0 2rem;
+[data-testid="stMarkdownContainer"] p.form-sub {
+    max-width: 540px !important;
+    color: var(--muted) !important;
+    font-size: 0.98rem !important;
+    line-height: 1.65 !important;
+    margin: 0 0 2rem !important;
 }
 /* FORM INPUTS */
 [data-testid="stWidgetLabel"] label,
@@ -412,18 +496,6 @@ div[data-testid="stFormSubmitButton"] > button {
     letter-spacing: 0.10em !important;
     text-transform: uppercase !important;
 }
-/* BACK BUTTON */
-.back-btn div.stButton > button {
-    min-height: 36px !important;
-    background: rgba(251, 250, 246, 0.72) !important;
-    color: #4F514C !important;
-    border: 1px solid rgba(39, 41, 36, 0.19) !important;
-    border-radius: 3px !important;
-    padding: 0.35rem 0.9rem !important;
-    font-size: 0.68rem !important;
-    letter-spacing: 0.04em !important;
-    width: auto !important;
-}
 /* RESULTS */
 .result-box {
     margin-top: 1.5rem;
@@ -451,11 +523,12 @@ div[data-testid="stFormSubmitButton"] > button {
 }
 /* FOOTER */
 .meta-footer {
+    width: 100% !important;
     color: #777972;
-    font-size: 0.73rem;
+    font-size: 0.75rem;
     letter-spacing: 0.025em;
-    text-align: center;
-    margin-top: 1.25rem;
+    text-align: center !important;
+    margin: 0.9rem auto 0 !important;
 }
 /* RESPONSIVE DESIGN */
 @media (max-width: 1050px) {
@@ -465,7 +538,7 @@ div[data-testid="stFormSubmitButton"] > button {
         height: auto;
         max-width: 24vw;
     }
-    .hero-wrap { margin-top: 5rem; }
+    .hero-wrap { margin-top: 5rem !important; }
 }
 @media (max-width: 720px) {
     .block-container { padding: 0 1rem 2rem !important; }
@@ -478,11 +551,16 @@ div[data-testid="stFormSubmitButton"] > button {
     .top-nav-brand { font-size: 0.95rem; }
     .nav-links { gap: 10px; font-size: 0.68rem; }
     .nav-links span:nth-child(2), .nav-links span:nth-child(3) { display: none; }
-    .hero-wrap { margin-top: 4rem; padding: 0 0.5rem; }
-    .hero-title { font-size: clamp(2.7rem, 11vw, 4rem); }
-    .hero-sub { font-size: 0.98rem; }
+    .hero-wrap { margin-top: 4rem !important; padding: 0 0.5rem !important; }
+    .eyebrow-hero::after { width: 28px; }
+    [data-testid="stMarkdownContainer"] .hero-wrap h1.hero-title {
+        font-size: clamp(2.6rem, 11vw, 3.8rem) !important;
+    }
+    [data-testid="stMarkdownContainer"] .hero-wrap p.hero-sub {
+        font-size: 0.98rem !important;
+    }
     [data-testid="stVerticalBlockBorderWrapper"] > div { padding: 1.4rem 1rem 1.25rem !important; }
-    .form-title { font-size: 2.25rem; }
+    [data-testid="stMarkdownContainer"] h2.form-title { font-size: 2.25rem !important; }
     .artifact-layer { opacity: 0.12; }
 }
 </style>""",
@@ -531,21 +609,16 @@ if st.session_state.page == "welcome":
 </div>
 </div>
 <div class="hero-wrap">
-<div class="eyebrow">ARTIFACT ORIGIN</div>
+<div class="eyebrow-hero">ARTIFACT ORIGIN</div>
 <h1 class="hero-title">Discover the origin<br>of any artifact.</h1>
-<p class="hero-sub">Analyze materials, periods, and proportions to predict an object's most likely country of origin.</p>
+<p class="hero-sub">Analyze materials, periods, and proportions to predict<br>an object's most likely country of origin.</p>
 </div>""",
         unsafe_allow_html=True,
     )
 
-    empty_left, button_column, empty_right = st.columns(
-        [1.4, 1, 1.4]
-    )
-
-    with button_column:
-        if st.button("START PREDICTION  →"):
-            st.session_state.page = "predict"
-            st.rerun()
+    if st.button("START PREDICTION  →", key="start_btn"):
+        st.session_state.page = "predict"
+        st.rerun()
 
     st.markdown(
         '<div class="meta-footer">Methodology &nbsp;·&nbsp; Archival Database &nbsp;·&nbsp; Documentation</div>',
@@ -583,11 +656,9 @@ elif st.session_state.page == "predict":
 
     st.markdown(artifact_html, unsafe_allow_html=True)
 
-    st.markdown('<div class="back-btn">', unsafe_allow_html=True)
-    if st.button("← Back"):
+    if st.button("← Back", key="back_btn"):
         st.session_state.page = "welcome"
         st.rerun()
-    st.markdown("</div>", unsafe_allow_html=True)
 
     empty_left, center, empty_right = st.columns(
         [0.8, 2.4, 0.8]
