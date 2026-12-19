@@ -83,6 +83,7 @@ st.markdown("""
         z-index: 2;
     }
 
+    /* 3D Artifact Layer */
     .artifact-layer {
         position: fixed;
         inset: 0;
@@ -92,29 +93,50 @@ st.markdown("""
     }
     .artifact-layer img {
         position: absolute;
-        filter: drop-shadow(0 18px 28px rgba(0, 0, 0, 0.14));
-        opacity: 0.96;
+        filter: drop-shadow(0 22px 32px rgba(0, 0, 0, 0.16));
+        opacity: 0.98;
     }
-    .art-left-top {
-        width: 225px;
-        top: 13%;
-        left: -20px;
-    }
-    .art-left-bottom {
-        width: 195px;
-        bottom: 6%;
-        left: 34px;
-    }
-    .art-right-top {
-        width: 225px;
+
+    /* PAGE 1: WELCOME POSITIONS */
+    .p1-amphora {
+        width: 340px;
         top: 12%;
-        right: -18px;
+        left: -75px;
+        transform: rotate(10deg);
     }
-    .art-right-bottom {
-        width: 235px;
+    .p1-sculpture {
+        width: 340px;
         bottom: 6%;
-        right: -14px;
+        right: -55px;
+        transform: rotate(-4deg);
     }
+    .p1-shard {
+        width: 280px;
+        bottom: -65px;
+        left: 16vw;
+        transform: rotate(-6deg);
+    }
+
+    /* PAGE 2: PREDICTION FORM POSITIONS */
+    .p2-amphora {
+        width: 310px;
+        top: 22%;
+        left: -45px;
+        transform: rotate(-14deg);
+    }
+    .p2-shard {
+        width: 230px;
+        bottom: 10%;
+        left: 8vw;
+        transform: rotate(-12deg);
+    }
+    .p2-bronze {
+        width: 310px;
+        bottom: 2%;
+        right: -45px;
+        transform: rotate(8deg);
+    }
+
     @media (max-width: 1050px) {
         .artifact-layer { display: none; }
     }
@@ -304,28 +326,26 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
-# --- Inject all 4 3D artifact cutouts ---
+# --- Load artifact images ---
 amphora_b64 = img_to_b64("assets/amphora.png")
 bronze_b64 = img_to_b64("assets/bronze.png")
 shard_b64 = img_to_b64("assets/shard.png")
 sculpture_b64 = img_to_b64("assets/sculpture.png")
 
-artifact_html = '<div class="artifact-layer">'
-if amphora_b64:
-    artifact_html += f'<img src="data:image/png;base64,{amphora_b64}" class="art-left-top" />'
-if shard_b64:
-    artifact_html += f'<img src="data:image/png;base64,{shard_b64}" class="art-left-bottom" />'
-if sculpture_b64:
-    artifact_html += f'<img src="data:image/png;base64,{sculpture_b64}" class="art-right-top" />'
-if bronze_b64:
-    artifact_html += f'<img src="data:image/png;base64,{bronze_b64}" class="art-right-bottom" />'
-artifact_html += '</div>'
-st.markdown(artifact_html, unsafe_allow_html=True)
-
 # ==========================================
 # PAGE 1: WELCOME LANDING SCREEN
 # ==========================================
 if st.session_state.page == "welcome":
+    artifact_html = '<div class="artifact-layer">'
+    if amphora_b64:
+        artifact_html += f'<img src="data:image/png;base64,{amphora_b64}" class="p1-amphora" />'
+    if sculpture_b64:
+        artifact_html += f'<img src="data:image/png;base64,{sculpture_b64}" class="p1-sculpture" />'
+    if shard_b64:
+        artifact_html += f'<img src="data:image/png;base64,{shard_b64}" class="p1-shard" />'
+    artifact_html += '</div>'
+    st.markdown(artifact_html, unsafe_allow_html=True)
+
     st.markdown("""
         <div class="top-nav">
             <span class="top-nav-brand">ARTIFACT ORIGIN</span>
@@ -356,6 +376,16 @@ if st.session_state.page == "welcome":
 # PAGE 2: PREDICTION FORM (BLANK INPUTS)
 # ==========================================
 elif st.session_state.page == "predict":
+    artifact_html = '<div class="artifact-layer">'
+    if amphora_b64:
+        artifact_html += f'<img src="data:image/png;base64,{amphora_b64}" class="p2-amphora" />'
+    if shard_b64:
+        artifact_html += f'<img src="data:image/png;base64,{shard_b64}" class="p2-shard" />'
+    if bronze_b64:
+        artifact_html += f'<img src="data:image/png;base64,{bronze_b64}" class="p2-bronze" />'
+    artifact_html += '</div>'
+    st.markdown(artifact_html, unsafe_allow_html=True)
+
     st.markdown('<div class="back-btn">', unsafe_allow_html=True)
     if st.button("← Back"):
         st.session_state.page = "welcome"
