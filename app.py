@@ -1,3 +1,4 @@
+import base64
 import re
 from pathlib import Path
 import joblib
@@ -46,7 +47,12 @@ def predict(material, period, y0, y1, length, width, height):
     probs = b["model"].predict_proba(b["preprocessor"].transform(X).astype(np.float32))[0]
     return pd.Series(probs, index=b["classes"]).nlargest(5)
 
-# --- Custom CSS (Warm Stone + Archival Grid + Swiss Grotesk + Burgundy #5C040E) ---
+def img_to_b64(rel_path):
+    p = Path(__file__).parent / rel_path
+    if not p.exists():
+        return None
+    return base64.b64encode(p.read_bytes()).decode()
+
 st.markdown("""
 <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
@@ -73,6 +79,44 @@ st.markdown("""
         max-width: 1120px;
         padding-top: 2.5rem;
         padding-bottom: 4rem;
+        position: relative;
+        z-index: 2;
+    }
+
+    .artifact-layer {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 1;
+        overflow: hidden;
+    }
+    .artifact-layer img {
+        position: absolute;
+        filter: drop-shadow(0 18px 28px rgba(0, 0, 0, 0.14));
+        opacity: 0.96;
+    }
+    .art-left-top {
+        width: 225px;
+        top: 13%;
+        left: -20px;
+    }
+    .art-left-bottom {
+        width: 195px;
+        bottom: 6%;
+        left: 34px;
+    }
+    .art-right-top {
+        width: 225px;
+        top: 12%;
+        right: -18px;
+    }
+    .art-right-bottom {
+        width: 235px;
+        bottom: 6%;
+        right: -14px;
+    }
+    @media (max-width: 1050px) {
+        .artifact-layer { display: none; }
     }
 
     .top-nav {
@@ -126,6 +170,7 @@ st.markdown("""
         letter-spacing: -0.04em;
         color: #161616;
         margin: 0 0 1.5rem 0;
+        text-align: center;
     }
     .hero-sub {
         font-size: 1.08rem;
@@ -134,6 +179,7 @@ st.markdown("""
         color: #4A4A4A;
         max-width: 500px;
         margin: 0 auto;
+        text-align: center !important;
     }
 
     .form-card {
@@ -257,6 +303,24 @@ st.markdown("""
     }
 </style>
 """, unsafe_allow_html=True)
+
+# --- Inject all 4 3D artifact cutouts ---
+amphora_b64 = img_to_b64("assets/amphora.png")
+bronze_b64 = img_to_b64("assets/bronze.png")
+shard_b64 = img_to_b64("assets/shard.png")
+sculpture_b64 = img_to_b64("assets/sculpture.png")
+
+artifact_html = '<div class="artifact-layer">'
+if amphora_b64:
+    artifact_html += f'<img src="data:image/png;base64,{amphora_b64}" class="art-left-top" />'
+if shard_b64:
+    artifact_html += f'<img src="data:image/png;base64,{shard_b64}" class="art-left-bottom" />'
+if sculpture_b64:
+    artifact_html += f'<img src="data:image/png;base64,{sculpture_b64}" class="art-right-top" />'
+if bronze_b64:
+    artifact_html += f'<img src="data:image/png;base64,{bronze_b64}" class="art-right-bottom" />'
+artifact_html += '</div>'
+st.markdown(artifact_html, unsafe_allow_html=True)
 
 # ==========================================
 # PAGE 1: WELCOME LANDING SCREEN
