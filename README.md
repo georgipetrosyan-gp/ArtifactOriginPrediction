@@ -7,7 +7,7 @@ An end-to-end machine learning project that predicts the country of origin of mu
 
 # ! THIS IS AN EDUCATIONAL PROJECT SUPERVISED BY PROF. AVETISYAN !
 
-Deployed link: https://artifactoriginprediction-jax7tow62sbtu4j8pmcarq.streamlit.app/#discover-the-originof-any-artifact 
+Deployed link: https://artifactoriginprediction-ebsvdjqrcbejrxke3rzrud.streamlit.app/
 ## Contents
 - [Overview](#overview)
 - [Data](#data)
